@@ -1,0 +1,29 @@
+---
+- name: "Gather and save ansible facts"
+  hosts: localhost
+
+  vars:
+    ansible_facts_example:
+      wlp4s0:
+        active: true
+        device: wlp4s0
+        ipv4:
+          address: 192.168.178.20
+      wlp4s1:
+        active: true
+        device: wlp4s1
+        ipv4:
+          address: 192.170.178.20
+    backup_ip_pattern: "^192\\.168\\."
+
+  tasks:
+    - name: "Gerät mit 192.170-Adresse finden"
+      ansible.builtin.set_fact:
+        target_device: "{{ (ansible_facts_example
+          | dict2items
+          | selectattr('value.ipv4.address', 'search', backup_ip_pattern)
+          | map(attribute='value.device') + ([None])) | list | first }}"
+
+    - name: "Zielgerät anzeigen"
+      ansible.builtin.debug:
+        var: target_device
